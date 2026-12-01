@@ -851,6 +851,7 @@ export const BranchToolbar = memo(function BranchToolbar({
         {panelSection !== "workspace" && !sandboxSelected ? (
           <BranchToolbarBranchSelector
             displayMode="panel"
+            forceNewWorktree={forceNewWorktree}
             className="w-full"
             environmentId={environmentId}
             threadId={threadId}
