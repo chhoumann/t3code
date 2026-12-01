@@ -147,6 +147,7 @@ const makeHarness = Effect.fn("TestSandboxThreadCommands.makeHarness")(function*
     runtime,
     () => Atom.make(null),
     () => Atom.make("live" as const),
+    () => Atom.make(undefined),
   );
   const registry = AtomRegistry.make();
   yield* Effect.addFinalizer(() => Effect.sync(() => registry.dispose()));

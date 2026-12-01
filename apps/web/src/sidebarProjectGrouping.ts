@@ -283,7 +283,9 @@ export function resolveSandboxProjectGroup(input: {
         : deriveProjectGroupLabel({
             groupKey: group.projectKey,
             representative: group,
-            members: [...group.memberProjects, project],
+            // The clone's directory takes its title and the guest decides where it lives. Only
+            // a renamed member's path is read, and nobody has renamed a project this new.
+            members: [...group.memberProjects, { ...project, workspaceRoot: project.title }],
           }),
   };
 }
