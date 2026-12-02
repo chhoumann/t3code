@@ -652,6 +652,8 @@ it.effect.each([
 );
 
 function rejectingHttps(
+  fs: FileSystem.FileSystem,
+  path: Path.Path,
   calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }>,
   sshFails: boolean,
   reason: GitCommandError["reason"] = "authentication_failed",
@@ -661,7 +663,10 @@ function rejectingHttps(
       Effect.gen(function* () {
         const url = input.args.at(-2)!;
         calls.push({ url, env: input.env });
-        if (!url.startsWith("http") && !sshFails) return processOutput();
+        if (!url.startsWith("http") && !sshFails) {
+          yield* fakeClone(fs, path, input);
+          return processOutput();
+        }
         yield* (
           input.progress?.onStderrLine?.(
             url.startsWith("http")
@@ -683,9 +688,12 @@ function rejectingHttps(
 it.effect("retries a GitHub HTTPS clone over SSH when HTTPS authentication is refused", () =>
   Effect.gen(function* () {
     const calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }> = [];
-    const result = yield* cloneInTemporaryDirectory(rejectingHttps(calls, false), {
-      remoteUrl: "https://github.com/octocat/t3code.git",
-    });
+    const result = yield* cloneInTemporaryDirectory(
+      (fs, path) => rejectingHttps(fs, path, calls, false),
+      {
+        remoteUrl: "https://github.com/octocat/t3code.git",
+      },
+    );
 
     assert.deepStrictEqual(
       calls.map((call) => call.url),
@@ -701,7 +709,7 @@ it.effect("reports both failures and setup guidance when the GitHub SSH retry fa
   Effect.gen(function* () {
     const calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }> = [];
     const error = yield* Effect.flip(
-      cloneInTemporaryDirectory(rejectingHttps(calls, true), {
+      cloneInTemporaryDirectory((fs, path) => rejectingHttps(fs, path, calls, true), {
         remoteUrl: "https://github.com/octocat/t3code.git",
       }),
     );
@@ -754,7 +762,7 @@ it.effect.each([
   Effect.gen(function* () {
     const calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }> = [];
     yield* Effect.flip(
-      cloneInTemporaryDirectory(rejectingHttps(calls, false, reason), {
+      cloneInTemporaryDirectory((fs, path) => rejectingHttps(fs, path, calls, false, reason), {
         remoteUrl,
         ...(provider === undefined ? {} : { provider }),
         ...(protocol === undefined ? {} : { protocol }),
