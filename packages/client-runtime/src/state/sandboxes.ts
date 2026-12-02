@@ -1,5 +1,5 @@
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 import {
   AuthOrchestrationOperateScope,
   type AuthSessionState,
@@ -190,7 +190,7 @@ export type SandboxWakeStatus =
 export function sandboxWakeStatus(
   view: Pick<SandboxView, "desired" | "status">,
   phase: EnvironmentConnectionPhase,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): SandboxWakeStatus | null {
   switch (sandboxPresence(view)) {
     case "launching":
@@ -216,8 +216,8 @@ export function sandboxWakeStatus(
             kind: "failed",
             label:
               view.status.step === "resume"
-                ? resolve(msg("Could not wake: {message}", { message: view.status.message }))
-                : resolve(msg("Sandbox failed: {message}", { message: view.status.message })),
+                ? resolve(msg`Could not wake: ${{ message: view.status.message }}`)
+                : resolve(msg`Sandbox failed: ${{ message: view.status.message }}`),
           }
         : null;
     default:
@@ -235,10 +235,7 @@ export function sandboxLaunchStageIndex(status: SandboxStatus): number | null {
 }
 
 /** What a sandbox on its way to its thread is doing. Ready means the thread is about to open. */
-export function sandboxLaunchStatusLabel(
-  status: SandboxStatus,
-  resolve: MFunctionType = mFallback,
-): string {
+export function sandboxLaunchStatusLabel(status: SandboxStatus, resolve: M = mFallback): string {
   return status._tag === "ready"
     ? resolve(msg("Opening thread"))
     : SANDBOX_STATUS_LABEL[status._tag];
@@ -364,7 +361,7 @@ export function sandboxLaunchPanel(
     readonly action: SandboxLaunchAction;
     readonly wakeFailure: SandboxWakeFailure | null;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): SandboxLaunchPanel {
   const { view, action, wakeFailure } = input;
   if (view.status._tag === "failed") {
@@ -480,11 +477,8 @@ export function sandboxAccountChoices(
     .sort((left, right) => left.label.localeCompare(right.label));
 }
 
-export function sandboxLaunchLabel(
-  accountLabel: string,
-  resolve: MFunctionType = mFallback,
-): string {
-  return resolve(msg("New sandbox · {account}", { account: accountLabel }));
+export function sandboxLaunchLabel(accountLabel: string, resolve: M = mFallback): string {
+  return resolve(msg`New sandbox · ${{ account: accountLabel }}`);
 }
 
 /**
@@ -512,7 +506,7 @@ const isSandboxError = Schema.is(SandboxError);
  */
 export function sandboxCommandFailure(
   result: AtomCommandResult<unknown, unknown>,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   if (result._tag === "Success" || isAtomCommandInterrupted(result)) return null;
   const error = squashAtomCommandFailure(result);
@@ -522,9 +516,7 @@ export function sandboxCommandFailure(
     error.missingActions.length > 0
   )
     return resolve(
-      msg("This API key cannot use {actions}. Allow those actions for the key, then save again.", {
-        actions: error.missingActions.join(", "),
-      }),
+      msg`This API key cannot use ${{ actions: error.missingActions.join(", ") }}. Allow those actions for the key, then save again.`,
     );
   return error instanceof Error && error.message.length > 0
     ? error.message

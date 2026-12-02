@@ -943,11 +943,10 @@ export function resolveSandboxDraftProject(input: {
 /** What Enter does with the typed base of a sandbox, or why it cannot. */
 export function sandboxBaseStepMessage(query: string, resolve: MessageResolver = m): string {
   const base = parseSandboxBase(query);
-  if (base === null)
-    return resolve(msg('"{name}" is not a valid branch name.', { name: query.trim() }));
+  if (base === null) return resolve(msg`"${{ name: query.trim() }}" is not a valid branch name.`);
   return base._tag === "default"
     ? resolve(msg("Press Enter to start from the default branch."))
-    : resolve(msg("Press Enter to start from {branch}.", { branch: base.name }));
+    : resolve(msg`Press Enter to start from ${{ branch: base.name }}.`);
 }
 
 export function remoteProjectInputPlaceholder(

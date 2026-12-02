@@ -63,7 +63,7 @@ export function SandboxGitHubSection(props: { readonly owner: EnvironmentPresent
     });
     if (result._tag === "Success") {
       await openGitHubFlow(result.value).catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : gt("Could not open GitHub.")),
+        setError(cause instanceof Error ? cause.message : gt`Could not open GitHub.`),
       );
     } else {
       setError(sandboxCommandFailure(result));
@@ -74,10 +74,8 @@ export function SandboxGitHubSection(props: { readonly owner: EnvironmentPresent
   const remove = async (forgetApp: boolean) => {
     const confirmed = await readLocalApi()?.dialogs.confirm(
       forgetApp
-        ? gt(
-            "Remove the GitHub App from this environment? Sandboxes lose GitHub access until you connect again.",
-          )
-        : gt("Disconnect GitHub? Sandboxes lose GitHub access until you reconnect."),
+        ? gt`Remove the GitHub App from this environment? Sandboxes lose GitHub access until you connect again.`
+        : gt`Disconnect GitHub? Sandboxes lose GitHub access until you reconnect.`,
       { variant: "destructive" },
     );
     if (confirmed !== true) return;
@@ -93,15 +91,15 @@ export function SandboxGitHubSection(props: { readonly owner: EnvironmentPresent
     connection === null || connection._tag === "disconnected"
       ? null
       : connection._tag === "connected"
-        ? gt("Connected as {login}", { login: connection.user.login })
-        : gt("Sign in again to keep working as {login}", { login: connection.user.login });
+        ? gt`Connected as ${{ login: connection.user.login }}`
+        : gt`Sign in again to keep working as ${{ login: connection.user.login }}`;
   const connectStep = app === null ? "register" : "authorize";
-  const connectLabel = connection?._tag === "reauthorize" ? gt("Reconnect") : gt("Connect GitHub");
+  const connectLabel = connection?._tag === "reauthorize" ? gt`Reconnect` : gt`Connect GitHub`;
 
   return (
     <SettingsSection title="GitHub">
       <SettingsRow
-        title={gt("GitHub App")}
+        title={gt`GitHub App`}
         description={description}
         status={error ? <span className="block text-destructive">{error}</span> : null}
         control={
@@ -125,7 +123,7 @@ export function SandboxGitHubSection(props: { readonly owner: EnvironmentPresent
                       variant="ghost-muted"
                       size="icon-xs"
                       disabled={!canWrite || busy}
-                      aria-label={gt("More actions for the GitHub App")}
+                      aria-label={gt`More actions for the GitHub App`}
                     />
                   }
                 >

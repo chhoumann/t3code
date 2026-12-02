@@ -64,7 +64,7 @@ export function SandboxGitHubCallback(props: {
       if (result._tag !== "Success") {
         setOutcome({
           _tag: "failed",
-          message: sandboxCommandFailure(result) ?? gt("GitHub sign-in could not finish."),
+          message: sandboxCommandFailure(result) ?? gt`GitHub sign-in could not finish.`,
         });
         return;
       }
@@ -86,16 +86,16 @@ export function SandboxGitHubCallback(props: {
 
   const title =
     code === null || state === null
-      ? gt("Nothing to finish here")
+      ? gt`Nothing to finish here`
       : ownerMissing
-        ? gt("This environment is not on this device")
+        ? gt`This environment is not on this device`
         : ownerUnreachable
-          ? gt("{label} is offline", { label: owner.label })
+          ? gt`${{ label: owner.label }} is offline`
           : outcome._tag === "failed"
-            ? gt("GitHub sign-in could not finish")
+            ? gt`GitHub sign-in could not finish`
             : outcome._tag === "installing"
-              ? gt("Choose repositories on GitHub")
-              : gt("Connecting GitHub…");
+              ? gt`Choose repositories on GitHub`
+              : gt`Connecting GitHub…`;
   const working =
     code !== null &&
     state !== null &&

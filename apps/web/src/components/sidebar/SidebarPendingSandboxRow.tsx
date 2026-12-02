@@ -31,7 +31,7 @@ function pendingStatus(view: SandboxView, gt: ReturnType<typeof useGT>) {
       };
     case "asleep":
       return {
-        label: gt("Asleep"),
+        label: gt`Asleep`,
         icon: <MoonIcon aria-hidden className="size-3.5 shrink-0" />,
         className: "text-muted-foreground",
       };

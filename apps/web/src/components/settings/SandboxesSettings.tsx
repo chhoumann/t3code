@@ -98,7 +98,7 @@ export function SandboxesSettings() {
     <SettingsPageContainer>
       <SettingsSection
         id={searchableSetting("sandboxes").id}
-        title={gt("Sandboxes")}
+        title={gt`Sandboxes`}
         variant="plain"
         headerAction={
           <Button
@@ -156,8 +156,8 @@ function accountSummary(account: SandboxAccountConfig, gt: ReturnType<typeof use
     SANDBOX_PROVIDER_LABELS[account.provider],
     SANDBOX_SIZE_LABELS[account.size],
     account.stopAfterHours === null
-      ? gt("Never stops")
-      : gt("Stops after {hours} h of inactivity", { hours: account.stopAfterHours }),
+      ? gt`Never stops`
+      : gt`Stops after ${{ hours: account.stopAfterHours }} h of inactivity`,
   ].join(" · ");
 }
 
@@ -180,7 +180,7 @@ function SandboxOwnerSection(props: {
 
   const remove = async (accountId: SandboxAccountId, account: SandboxAccountConfig) => {
     const confirmed = await readLocalApi()?.dialogs.confirm(
-      gt('Remove sandbox account "{label}"?', { label: account.label }),
+      gt`Remove sandbox account "${{ label: account.label }}"?`,
       { variant: "destructive" },
     );
     if (confirmed !== true) return;
@@ -193,7 +193,7 @@ function SandboxOwnerSection(props: {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Could not remove {label}", { label: account.label }),
+          title: gt`Could not remove ${{ label: account.label }}`,
           description: failure,
         }),
       );
@@ -203,7 +203,7 @@ function SandboxOwnerSection(props: {
   return (
     <div className="space-y-4">
       <SettingsSection
-        title={props.showHeading ? owner.label : gt("Accounts")}
+        title={props.showHeading ? owner.label : gt`Accounts`}
         icon={
           props.showHeading ? (
             <EnvironmentMachineIcon
@@ -214,7 +214,7 @@ function SandboxOwnerSection(props: {
         }
       >
         {accounts.length === 0 ? (
-          <SettingsRow title={gt("No accounts")} />
+          <SettingsRow title={gt`No accounts`} />
         ) : (
           accounts.map(([id, account]) => {
             const accountId = SandboxAccountId.make(id);
@@ -232,7 +232,7 @@ function SandboxOwnerSection(props: {
                           variant="ghost-muted"
                           size="icon-xs"
                           disabled={!canSave}
-                          aria-label={gt("More actions for {label}", { label: account.label })}
+                          aria-label={gt`More actions for ${{ label: account.label }}`}
                         />
                       }
                     >
@@ -259,7 +259,7 @@ function SandboxOwnerSection(props: {
       </SettingsSection>
       <SandboxGitHubSection owner={owner} />
       {ownerSandboxes.length > 0 ? (
-        <SettingsSection title={gt("Sandboxes")}>
+        <SettingsSection title={gt`Sandboxes`}>
           {ownerSandboxes.map((sandbox) => (
             <SandboxRow
               key={sandbox.id}
@@ -307,7 +307,7 @@ function SandboxRow(props: {
                 variant="ghost-muted"
                 size="icon-xs"
                 disabled={status === "destroying"}
-                aria-label={gt("More actions for {title}", { title: sandbox.title })}
+                aria-label={gt`More actions for ${{ title: sandbox.title }}`}
               />
             }
           >
@@ -402,7 +402,7 @@ function SandboxAccountDialog(props: {
       <DialogPopup className="max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {saved ? gt("Edit {label}", { label: saved.label }) : gt("New sandbox account")}
+            {saved ? gt`Edit ${{ label: saved.label }}` : gt`New sandbox account`}
           </DialogTitle>
         </DialogHeader>
         <DialogPanel>
@@ -415,15 +415,15 @@ function SandboxAccountDialog(props: {
           >
             <fieldset disabled={saving} className="grid gap-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field label={gt("Label")} htmlFor="sandbox-account-label">
+                <Field label={gt`Label`} htmlFor="sandbox-account-label">
                   <Input
                     id="sandbox-account-label"
                     value={draft.label}
-                    placeholder={gt("Work")}
+                    placeholder={gt`Work`}
                     onChange={(event) => update({ label: event.target.value })}
                   />
                 </Field>
-                <Field label={gt("Provider")} htmlFor="sandbox-account-provider">
+                <Field label={gt`Provider`} htmlFor="sandbox-account-provider">
                   <Select
                     value={draft.provider}
                     onValueChange={(provider) =>
@@ -444,7 +444,7 @@ function SandboxAccountDialog(props: {
                 </Field>
               </div>
               {draft.provider === "docker" ? (
-                <Field label={gt("Docker image")} htmlFor="sandbox-account-docker-image">
+                <Field label={gt`Docker image`} htmlFor="sandbox-account-docker-image">
                   <Input
                     id="sandbox-account-docker-image"
                     placeholder="node:22-bookworm"
@@ -455,20 +455,20 @@ function SandboxAccountDialog(props: {
               ) : null}
               {draft.provider === "command" ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={gt("Command executable")} htmlFor="sandbox-account-command-program">
+                  <Field label={gt`Command executable`} htmlFor="sandbox-account-command-program">
                     <Input
                       id="sandbox-account-command-program"
-                      placeholder={gt("Attach mode when blank")}
+                      placeholder={gt`Attach mode when blank`}
                       value={draft.commandProgram}
                       onChange={(event) => update({ commandProgram: event.target.value })}
                     />
                   </Field>
-                  <Field label={gt("Provider secret (optional)")} htmlFor="sandbox-account-key">
+                  <Field label={gt`Provider secret (optional)`} htmlFor="sandbox-account-key">
                     <Input
                       id="sandbox-account-key"
                       type="password"
                       autoComplete="off"
-                      placeholder={saved ? gt("Set") : gt("Optional")}
+                      placeholder={saved ? gt`Set` : gt`Optional`}
                       value={draft.apiKey}
                       onChange={(event) => update({ apiKey: event.target.value })}
                     />
@@ -476,18 +476,18 @@ function SandboxAccountDialog(props: {
                 </div>
               ) : null}
               {draft.provider === "boat" ? (
-                <Field label={gt("API key")} htmlFor="sandbox-account-key">
+                <Field label={gt`API key`} htmlFor="sandbox-account-key">
                   <Input
                     id="sandbox-account-key"
                     type="password"
                     autoComplete="off"
-                    placeholder={saved ? gt("Set") : undefined}
+                    placeholder={saved ? gt`Set` : undefined}
                     value={draft.apiKey}
                     onChange={(event) => update({ apiKey: event.target.value })}
                   />
                 </Field>
               ) : null}
-              <Field label={gt("Exposed host ports")} htmlFor="sandbox-account-exposed-ports">
+              <Field label={gt`Exposed host ports`} htmlFor="sandbox-account-exposed-ports">
                 <Input
                   id="sandbox-account-exposed-ports"
                   placeholder="8317"
@@ -496,7 +496,7 @@ function SandboxAccountDialog(props: {
                 />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label={gt("Size")} htmlFor="sandbox-account-size">
+                <Field label={gt`Size`} htmlFor="sandbox-account-size">
                   <Select
                     value={draft.size}
                     onValueChange={(size) => update({ size: size as SandboxMachineSize })}
@@ -514,29 +514,29 @@ function SandboxAccountDialog(props: {
                   </Select>
                 </Field>
                 <Field
-                  label={gt("Stop after inactivity (hours)")}
+                  label={gt`Stop after inactivity (hours)`}
                   htmlFor="sandbox-account-stop-after"
                 >
                   <Input
                     id="sandbox-account-stop-after"
                     inputMode="decimal"
-                    placeholder={gt("Never")}
+                    placeholder={gt`Never`}
                     value={draft.stopAfterHours}
                     onChange={(event) => update({ stopAfterHours: event.target.value })}
                   />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label={gt("Provider environment")} htmlFor="sandbox-account-provider-env">
+                <Field label={gt`Provider environment`} htmlFor="sandbox-account-provider-env">
                   <Input
                     id="sandbox-account-provider-env"
-                    placeholder={gt("None")}
+                    placeholder={gt`None`}
                     value={draft.providerEnvironment}
                     onChange={(event) => update({ providerEnvironment: event.target.value })}
                   />
                 </Field>
               </div>
-              <Field label={gt("Machine setup script")} htmlFor="sandbox-account-setup">
+              <Field label={gt`Machine setup script`} htmlFor="sandbox-account-setup">
                 <Textarea
                   id="sandbox-account-setup"
                   spellCheck={false}
@@ -551,18 +551,16 @@ function SandboxAccountDialog(props: {
                 {draft.env.map((entry) => (
                   <div key={entry.key} className="flex items-center gap-2">
                     <Input
-                      aria-label={gt("Name")}
+                      aria-label={gt`Name`}
                       placeholder="NAME"
                       value={entry.name}
                       onChange={(event) => updateEnv(entry.key, { name: event.target.value })}
                     />
                     <Input
-                      aria-label={gt("Value of {name}", {
-                        name: entry.name || gt("variable"),
-                      })}
+                      aria-label={gt`Value of ${{ name: entry.name || gt`variable` }}`}
                       type="password"
                       autoComplete="off"
-                      placeholder={entry.savedName === entry.name.trim() ? gt("Set") : gt("Value")}
+                      placeholder={entry.savedName === entry.name.trim() ? gt`Set` : gt`Value`}
                       value={entry.value}
                       onChange={(event) => updateEnv(entry.key, { value: event.target.value })}
                     />
@@ -578,9 +576,7 @@ function SandboxAccountDialog(props: {
                       type="button"
                       variant="ghost-muted"
                       size="icon-xs"
-                      aria-label={gt("Remove {name}", {
-                        name: entry.name || gt("variable"),
-                      })}
+                      aria-label={gt`Remove ${{ name: entry.name || gt`variable` }}`}
                       onClick={() =>
                         setDraft((current) => ({
                           ...current,
@@ -631,7 +627,7 @@ function SandboxAccountDialog(props: {
             <T>Cancel</T>
           </DialogClose>
           <Button size="sm" disabled={saving || props.owner === null} onClick={() => void submit()}>
-            {saving ? gt("Checking key…") : saved ? gt("Save") : gt("Add account")}
+            {saving ? gt`Checking key…` : saved ? gt`Save` : gt`Add account`}
           </Button>
         </DialogFooter>
       </DialogPopup>

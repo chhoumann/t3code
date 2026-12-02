@@ -61,12 +61,12 @@ export function ProjectSandboxSettings({ repository }: { repository: string | nu
   const projectKey = sandboxProjectKey(choice.accountId, repository, sourceControlClients);
   const saved = choice.owner.serverConfig.settings.sandboxProjectDefaults[projectKey];
   return (
-    <SettingsSection title={gt("Sandboxes")}>
+    <SettingsSection title={gt`Sandboxes`}>
       <SettingsRow
-        title={gt("Account")}
+        title={gt`Account`}
         control={
           <Select value={choice.key} onValueChange={setSelected}>
-            <SelectTrigger size="sm" aria-label={gt("Sandbox account")}>
+            <SelectTrigger size="sm" aria-label={gt`Sandbox account`}>
               <SelectValue>
                 {choice.label} · {choice.owner.label}
               </SelectValue>
@@ -135,9 +135,7 @@ function ProjectSandboxForm({
     if (!reset && stop === "custom" && !isSandboxStopAfterHours(stopAfterHours)) {
       toastManager.add({
         type: "error",
-        title: gt("Stop after inactivity must be above zero and at most {maxHours} hours.", {
-          maxHours: SANDBOX_MAX_STOP_AFTER_HOURS,
-        }),
+        title: gt`Stop after inactivity must be above zero and at most ${{ maxHours: SANDBOX_MAX_STOP_AFTER_HOURS }} hours.`,
       });
       return;
     }
@@ -165,9 +163,8 @@ function ProjectSandboxForm({
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Sandbox defaults not saved"),
-        description:
-          error instanceof Error ? error.message : gt("Could not save sandbox defaults."),
+        title: gt`Sandbox defaults not saved`,
+        description: error instanceof Error ? error.message : gt`Could not save sandbox defaults.`,
       });
     }
   };
@@ -175,7 +172,7 @@ function ProjectSandboxForm({
   return (
     <fieldset disabled={!allowed || saving}>
       <SettingsRow
-        title={gt("Template")}
+        title={gt`Template`}
         control={
           <div className="flex items-center gap-2">
             <Select
@@ -186,11 +183,11 @@ function ProjectSandboxForm({
             >
               <SelectTrigger
                 size="sm"
-                aria-label={gt("Sandbox template")}
+                aria-label={gt`Sandbox template`}
                 disabled={templates.isPending && templates.data === null}
               >
                 <SelectValue>
-                  {template || (templates.isPending ? gt("Loading templates…") : gt("None"))}
+                  {template || (templates.isPending ? gt`Loading templates…` : gt`None`)}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>
@@ -230,7 +227,7 @@ function ProjectSandboxForm({
         </p>
       ) : null}
       <SettingsRow
-        title={gt("Size")}
+        title={gt`Size`}
         control={
           <Select
             value={size}
@@ -238,11 +235,11 @@ function ProjectSandboxForm({
               if (value !== null) setSize(value);
             }}
           >
-            <SelectTrigger size="sm" aria-label={gt("Sandbox size")}>
+            <SelectTrigger size="sm" aria-label={gt`Sandbox size`}>
               <SelectValue>
                 {isSize(size)
                   ? SANDBOX_SIZE_LABELS[size]
-                  : gt("Account default · {size}", { size: SANDBOX_SIZE_LABELS[account.size] })}
+                  : gt`Account default · ${{ size: SANDBOX_SIZE_LABELS[account.size] }}`}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup>
@@ -259,7 +256,7 @@ function ProjectSandboxForm({
         }
       />
       <SettingsRow
-        title={gt("Stop after inactivity")}
+        title={gt`Stop after inactivity`}
         control={
           <div className="flex items-center gap-2">
             <Select
@@ -268,18 +265,18 @@ function ProjectSandboxForm({
                 if (value !== null) setStop(value);
               }}
             >
-              <SelectTrigger size="sm" aria-label={gt("Sandbox stop after inactivity")}>
+              <SelectTrigger size="sm" aria-label={gt`Sandbox stop after inactivity`}>
                 <SelectValue>
                   {stop === "account"
-                    ? gt("Account default · {value}", {
+                    ? gt`Account default · ${{
                         value:
                           account.stopAfterHours === null
-                            ? gt("Never")
+                            ? gt`Never`
                             : `${account.stopAfterHours}h`,
-                      })
+                      }}`
                     : stop === "never"
-                      ? gt("Never")
-                      : gt("Custom")}
+                      ? gt`Never`
+                      : gt`Custom`}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>
@@ -298,7 +295,7 @@ function ProjectSandboxForm({
               <Input
                 size="sm"
                 inputMode="decimal"
-                aria-label={gt("Sandbox stop after inactivity, in hours")}
+                aria-label={gt`Sandbox stop after inactivity, in hours`}
                 value={hours}
                 onChange={(event) => setHours(event.target.value)}
               />

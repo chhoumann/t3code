@@ -265,7 +265,7 @@ export function ArchivedThreadsPanel() {
         [
           { id: "unarchive", label: m(ARCHIVE_ACTIONS[0].label), destructive: false },
           ...(sandbox
-            ? [{ id: "delete-sandbox" as const, label: gt("Delete sandbox"), destructive: true }]
+            ? [{ id: "delete-sandbox" as const, label: gt`Delete sandbox`, destructive: true }]
             : []),
           { id: "delete", label: m(ARCHIVE_ACTIONS[1].label), destructive: true },
         ],

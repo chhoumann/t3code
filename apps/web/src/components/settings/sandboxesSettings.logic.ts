@@ -106,9 +106,7 @@ export function sandboxAccountSaveInput(
     return {
       _tag: "Invalid",
       message: resolve(
-        msg("Stop after inactivity must be above zero and at most {maxHours} hours.", {
-          maxHours: SANDBOX_MAX_STOP_AFTER_HOURS,
-        }),
+        msg`Stop after inactivity must be above zero and at most ${{ maxHours: SANDBOX_MAX_STOP_AFTER_HOURS }} hours.`,
       ),
     };
   }
@@ -138,10 +136,7 @@ export function sandboxAccountSaveInput(
     return {
       _tag: "Invalid",
       message: resolve(
-        msg(
-          "{name} is not a valid env variable name. Use letters, digits, and underscores, not starting with a digit.",
-          { name: badName.name.trim() || resolve(msg("An env variable")) },
-        ),
+        msg`${{ name: badName.name.trim() || resolve(msg("An env variable")) }} is not a valid env variable name. Use letters, digits, and underscores, not starting with a digit.`,
       ),
     };
   }

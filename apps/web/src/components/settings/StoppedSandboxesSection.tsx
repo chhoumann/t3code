@@ -29,7 +29,7 @@ export function StoppedSandboxesSection(props: {
   );
   if (stopped.length === 0) return null;
   return (
-    <SettingsSection title={gt("Stopped sandboxes")} icon={<BoxIcon className="size-3.5" />}>
+    <SettingsSection title={gt`Stopped sandboxes`} icon={<BoxIcon className="size-3.5" />}>
       {stopped.map(({ ownerEnvironmentId, sandbox }) => (
         <StoppedSandboxRow
           key={sandbox.id}
@@ -69,8 +69,8 @@ function StoppedSandboxRow(props: {
         void readLocalApi()
           ?.contextMenu.show(
             [
-              { id: "resume", label: gt("Resume") },
-              { id: "delete-sandbox", label: gt("Delete sandbox"), destructive: true },
+              { id: "resume", label: gt`Resume` },
+              { id: "delete-sandbox", label: gt`Delete sandbox`, destructive: true },
             ],
             { x: event.clientX, y: event.clientY },
           )

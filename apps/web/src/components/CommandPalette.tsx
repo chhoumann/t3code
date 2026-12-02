@@ -1321,8 +1321,8 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: `action:add-project:${environmentId}:local`,
         searchTerms: ["local", "folder", "directory", "browse"],
-        title: gt("Local folder"),
-        description: gt("Browse a folder on disk"),
+        title: gt`Local folder`,
+        description: gt`Browse a folder on disk`,
         icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
@@ -1336,8 +1336,8 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: `action:add-project:${environmentId}:new`,
         searchTerms: ["new project", "create", "empty", "repository", "git init"],
-        title: gt("New project"),
-        description: gt("Start a new Git repository from a name"),
+        title: gt`New project`,
+        description: gt`Start a new Git repository from a name`,
         icon: <FolderGit2Icon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
@@ -1396,7 +1396,7 @@ function OpenCommandPaletteDialog(props: {
   ): CommandPaletteView["groups"] => [
     {
       value: sandboxSourcesViewValue(choice),
-      label: gt("Sources"),
+      label: gt`Sources`,
       items: buildRemoteSourceItems(
         choice.ownerEnvironmentId,
         readinessBySource,
@@ -1431,7 +1431,7 @@ function OpenCommandPaletteDialog(props: {
       groups: [
         {
           value: "sandbox-accounts",
-          label: gt("Accounts"),
+          label: gt`Accounts`,
           items: sandboxRunChoices.map((choice): CommandPaletteActionItem => ({
             kind: "action",
             value: `action:new-sandbox:${choice.value}`,
@@ -1470,8 +1470,8 @@ function OpenCommandPaletteDialog(props: {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Could not open a sandbox draft"),
-          description: gt("Open a project on its environment first."),
+          title: gt`Could not open a sandbox draft`,
+          description: gt`Open a project on its environment first.`,
         }),
       );
       return;
@@ -1662,7 +1662,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:new-sandbox-from-repository",
       searchTerms: ["new sandbox", "sandbox", "repository", "repo", "clone", "cloud", "remote"],
-      title: gt("New sandbox from repository"),
+      title: gt`New sandbox from repository`,
       icon: <BoxIcon className={ITEM_ICON_CLASS} />,
       keepOpen: true,
       run: async () => {
@@ -2522,8 +2522,8 @@ function OpenCommandPaletteDialog(props: {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("A sandbox cannot clone this repository"),
-          description: gt("Sandboxes clone over HTTPS. Enter an HTTPS or SSH URL, or owner/repo."),
+          title: gt`A sandbox cannot clone this repository`,
+          description: gt`Sandboxes clone over HTTPS. Enter an HTTPS or SSH URL, or owner/repo.`,
         }),
       );
       return;
@@ -3487,10 +3487,10 @@ function OpenCommandPaletteDialog(props: {
     ) : addProjectCloneFlow?.step === "base" ? (
       <CommandPaletteSubmitButton
         id={submitButtonId}
-        label={gt("Continue")}
+        label={gt`Continue`}
         shortcutLabel="Enter"
-        ariaLabel={gt("{action} (Enter)", { action: gt("Continue") })}
-        tooltip={gt("{action} (Enter)", { action: gt("Continue") })}
+        ariaLabel={gt`${{ action: gt`Continue` }} (Enter)`}
+        tooltip={gt`${{ action: gt`Continue` }} (Enter)`}
         disabled={!canSubmitSandboxBase}
         onSubmit={() => {
           void submitAddProjectCloneFlow();

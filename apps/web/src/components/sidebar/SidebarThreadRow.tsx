@@ -1363,7 +1363,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         render={
           <span
             role="img"
-            aria-label={gt("Asleep")}
+            aria-label={gt`Asleep`}
             className="inline-flex shrink-0 items-center text-muted-foreground"
           />
         }

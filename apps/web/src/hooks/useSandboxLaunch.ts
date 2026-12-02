@@ -58,7 +58,7 @@ export function useSandboxLaunch() {
     });
     if (result._tag !== "Success") return sandboxCommandFailure(result);
     if (result.value.environmentId === null) {
-      return gt("Sandbox environment was not assigned.");
+      return gt`Sandbox environment was not assigned.`;
     }
     markPendingSandboxLaunch(result.value.environmentId);
     await navigate({

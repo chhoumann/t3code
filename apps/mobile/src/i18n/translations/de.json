@@ -12855,22 +12855,77 @@
   "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
   "6837963e9a802a65": "Aktueller Ordner",
-  "81fe9156a9190ff0": "{count, plural, one {Launched {count} sandbox} other {Launched {count} sandboxes}}",
-  "f0aed62435f3eafa": "{count, plural, one {Tried to launch {count} sandbox} other {Tried to launch {count} sandboxes}}",
-  "013c8529a437cc4d": "{count, plural, one {Updated {count} sandbox} other {Updated {count} sandboxes}}",
-  "b95fdaa990e1dd98": "{count, plural, one {Tried to update {count} sandbox} other {Tried to update {count} sandboxes}}",
-  "8520986ebbdb3418": "{count, plural, one {Listed sandboxes {count} time} other {Listed sandboxes {count} times}}",
-  "a87249cf262c73ad": "{count, plural, one {Tried to list sandboxes {count} time} other {Tried to list sandboxes {count} times}}",
-  "ffb54cf5ef56e0b8": "Starting machine",
-  "3f58a6697f530123": "Installing T3",
-  "49ba84f4e98f02dd": "Starting thread",
-  "9caf95fe58a4ed3b": "Asleep",
-  "5f4ba150db3ab861": "Waking",
-  "c37d2b47b70c3f7c": "Connecting",
-  "22e0d833e4d984b4": "Could not wake: {message}",
-  "d542e9c0e984cb1b": "Sandbox failed: {message}",
-  "912ee1927bf7e299": "Opening thread",
-  "fbd715cf9b86f4e6": "Could not wake",
-  "5f8d967f588087ac": "New sandbox · {account}",
-  "cd5bd9959c2a8ffd": "This API key cannot use {actions}. Allow those actions for the key, then save again."
+  "1dec921949d0e8cc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Launched ", ["count"], " sandbox"],
+        "other": ["Launched ", ["count"], " sandboxes"]
+      }
+    ]
+  ],
+  "e71f92cce93e8dee": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to launch ", ["count"], " sandbox"],
+        "other": ["Tried to launch ", ["count"], " sandboxes"]
+      }
+    ]
+  ],
+  "e25ae8f2dd6199c3": [
+    [
+      "count",
+      "plural",
+      { "one": ["Updated ", ["count"], " sandbox"], "other": ["Updated ", ["count"], " sandboxes"] }
+    ]
+  ],
+  "2c6bf36e681c7826": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " sandbox"],
+        "other": ["Tried to update ", ["count"], " sandboxes"]
+      }
+    ]
+  ],
+  "c2b7b19101fad7b2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed sandboxes ", ["count"], " time"],
+        "other": ["Listed sandboxes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "bb3c212b527cd6ce": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list sandboxes ", ["count"], " time"],
+        "other": ["Tried to list sandboxes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "7c3c678178e421ba": "Starting machine",
+  "1db0c9aa53d0b11b": "Installing T3",
+  "519945d3dfc4e647": "Starting thread",
+  "aa1e798abc8cc7a3": "Asleep",
+  "d40a61018cb1a13d": "Waking",
+  "81637e5d81ca080e": "Connecting",
+  "05c204380f62cbce": ["Could not wake: ", ["message"]],
+  "f0fcc805e126d1da": ["Sandbox failed: ", ["message"]],
+  "4b8bc42251ea9814": "Opening thread",
+  "c9c24e7140f846c4": "Could not wake",
+  "6e1b3a3b1f4df9bb": ["New sandbox · ", ["account"]],
+  "df525c0060678a8a": [
+    "This API key cannot use ",
+    ["actions"],
+    ". Allow those actions for the key, then save again."
+  ]
 }

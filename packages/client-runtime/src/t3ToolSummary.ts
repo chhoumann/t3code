@@ -1885,16 +1885,22 @@ export function summarizeT3ToolCalls(
       const count = countEntities(entityIds("id"));
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Launched {count} sandbox} other {Launched {count} sandboxes}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Launched ${{ count }} sandbox`,
+                other: part`Launched ${{ count }} sandboxes`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to launch {count} sandbox} other {Tried to launch {count} sandboxes}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to launch ${{ count }} sandbox`,
+                other: part`Tried to launch ${{ count }} sandboxes`,
+              },
+            )}`,
           );
       break;
     }
@@ -1902,16 +1908,22 @@ export function summarizeT3ToolCalls(
       const count = countEntities(entityIds("id"));
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Updated {count} sandbox} other {Updated {count} sandboxes}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Updated ${{ count }} sandbox`,
+                other: part`Updated ${{ count }} sandboxes`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to update {count} sandbox} other {Tried to update {count} sandboxes}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to update ${{ count }} sandbox`,
+                other: part`Tried to update ${{ count }} sandboxes`,
+              },
+            )}`,
           );
       break;
     }
@@ -1919,16 +1931,22 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Listed sandboxes {count} time} other {Listed sandboxes {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Listed sandboxes ${{ count }} time`,
+                other: part`Listed sandboxes ${{ count }} times`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to list sandboxes {count} time} other {Tried to list sandboxes {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to list sandboxes ${{ count }} time`,
+                other: part`Tried to list sandboxes ${{ count }} times`,
+              },
+            )}`,
           );
       break;
     }

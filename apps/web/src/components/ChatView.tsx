@@ -1548,14 +1548,14 @@ export default function ChatView(props: ChatViewProps) {
       ? null
       : activeSandboxWakeStatus.kind === "asleep"
         ? {
-            label: gt("Wake"),
+            label: gt`Wake`,
             onAction: () => void setSandboxDesired(activeSandbox, "running"),
           }
         : activeSandboxWakeStatus.kind === "failed" &&
             activeSandbox.view.status._tag === "failed" &&
             activeSandbox.view.status.retryable
           ? {
-              label: gt("Retry"),
+              label: gt`Retry`,
               onAction: () => void setSandboxDesired(activeSandbox, "running"),
             }
           : null;
@@ -3289,9 +3289,7 @@ export default function ChatView(props: ChatViewProps) {
     if (sandboxDraftSend._tag === "Unavailable") {
       setThreadError(
         activeThread.id,
-        gt(
-          "This sandbox's environment is offline or no longer has its account. Reconnect it or pick where to run.",
-        ),
+        gt`This sandbox's environment is offline or no longer has its account. Reconnect it or pick where to run.`,
       );
       return;
     }
@@ -3362,7 +3360,7 @@ export default function ChatView(props: ChatViewProps) {
         activeThread.id,
         prepared.error instanceof Error
           ? prepared.error.message
-          : gt("Could not prepare sandbox attachments."),
+          : gt`Could not prepare sandbox attachments.`,
       );
       return;
     }
@@ -3403,7 +3401,7 @@ export default function ChatView(props: ChatViewProps) {
         ? launched.error
         : launched.error instanceof Error
           ? launched.error.message
-          : gt("Could not prepare sandbox attachments."),
+          : gt`Could not prepare sandbox attachments.`,
     );
   };
   const { onResume, isResuming } = useComposerResume({

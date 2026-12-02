@@ -252,7 +252,7 @@ export function SavedBackendListRow({
   const { setDesired: setSandboxDesired, confirmAndDelete: confirmAndDeleteSandbox } =
     useSandboxActions();
   const subtitleText = [
-    sandbox ? gt("Sandbox") : null,
+    sandbox ? gt`Sandbox` : null,
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names a connection failure in full.
     sandboxStatus !== null && sandboxStatus !== "ready"

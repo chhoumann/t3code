@@ -119,7 +119,7 @@ export function BranchToolbarSandboxSource({
         <SandboxRepositoryPicker
           remoteUrl={source?.remoteUrl ?? null}
           projectRemoteUrl={projectRemoteUrl}
-          fallbackLabel={canUseLocalFallback ? gt("Local checkout") : null}
+          fallbackLabel={canUseLocalFallback ? gt`Local checkout` : null}
           open={openPicker === "repository" && !disabled}
           onOpenChange={pickerOpenChange("repository")}
           onChange={(remoteUrl) => setSource({ remoteUrl })}
@@ -151,7 +151,7 @@ export function BranchToolbarSandboxSource({
             <FileDiffIcon
               className={cn("size-3 shrink-0 opacity-70", THREAD_DETAILS_PANEL_ICON_CLASS)}
             />
-            <span className="min-w-0 flex-1 truncate text-left">{gt("Include uncommitted")}</span>
+            <span className="min-w-0 flex-1 truncate text-left">{gt`Include uncommitted`}</span>
             {includeUncommitted ? <CheckIcon className="size-3.5 shrink-0 text-primary" /> : null}
           </ThreadDetailsControl>
         ) : (
@@ -164,7 +164,7 @@ export function BranchToolbarSandboxSource({
           >
             <FileDiffIcon className="size-3 shrink-0 opacity-70" />
             <ComposerContextLabel displayMode={displayMode}>
-              {gt("Include uncommitted")}
+              {gt`Include uncommitted`}
             </ComposerContextLabel>
             {includeUncommitted ? <CheckIcon className="size-3 shrink-0 text-primary" /> : null}
           </ComposerControl>
@@ -284,17 +284,15 @@ function SandboxRepositoryPicker({
       <SandboxSourceTrigger
         icon={FolderGit2Icon}
         label={
-          remoteUrl === null
-            ? (fallbackLabel ?? gt("Choose repository"))
-            : repositoryLabel(remoteUrl)
+          remoteUrl === null ? (fallbackLabel ?? gt`Choose repository`) : repositoryLabel(remoteUrl)
         }
         disabled={disabled}
         displayMode={displayMode}
       />
       <ComboboxPopup {...popupProps}>
         <ComboboxSearchInput
-          aria-label={gt("Repository")}
-          placeholder={gt("Git URL or owner/repo")}
+          aria-label={gt`Repository`}
+          placeholder={gt`Git URL or owner/repo`}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -372,11 +370,11 @@ function SandboxBasePicker({
   const hasNextPage = branches.data?.nextCursor != null;
   const statusText =
     deferredQuery.length > 0 && typed === null
-      ? gt('"{name}" is not a valid branch name', { name: deferredQuery })
+      ? gt`"${{ name: deferredQuery }}" is not a valid branch name`
       : suggestionsFrom === null
         ? null
         : (branches.error ??
-          (branches.isPending && branches.data === null ? gt("Loading branches...") : null));
+          (branches.isPending && branches.data === null ? gt`Loading branches...` : null));
   const handleOpenChange = (next: boolean) => {
     onOpenChange(next);
     if (!next) setQuery("");
@@ -402,7 +400,7 @@ function SandboxBasePicker({
       isFetchingNextPage={branches.isFetchingNextPage}
       onLoadNext={branches.loadNext}
       statusText={statusText}
-      searchPlaceholder={gt("Branch name")}
+      searchPlaceholder={gt`Branch name`}
       popupProps={{ ...popupProps, className: cn("flex flex-col", popupProps.className) }}
       renderItem={(item, index) => (
         <ComboboxItem
@@ -431,9 +429,7 @@ function SandboxBasePicker({
       <SandboxSourceTrigger
         icon={GitBranchIcon}
         label={
-          base._tag === "default"
-            ? gt("From default branch")
-            : gt("From {branch}", { branch: base.name })
+          base._tag === "default" ? gt`From default branch` : gt`From ${{ branch: base.name }}`
         }
         disabled={disabled}
         displayMode={displayMode}
