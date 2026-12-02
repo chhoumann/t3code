@@ -204,7 +204,7 @@ export function AssistantSelectionToolbar({
       size="xs"
       variant="glass"
       disabled={tooLong}
-      aria-label={tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")}
+      aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
       aria-keyshortcuts={shortcut ? "R" : undefined}
       data-cite-selection-action={shortcut ? "" : undefined}
       className="fixed z-50 max-w-[calc(100vw-1rem)]"
@@ -221,8 +221,8 @@ export function AssistantSelectionToolbar({
     >
       <QuoteIcon aria-hidden="true" className="size-3.5" />
       {tooLong
-        ? gt("Shorten selection")
-        : gt("Cite", { $context: "verb, button that quotes the selected text" })}
+        ? gt`Shorten selection`
+        : gt({ context: "verb, button that quotes the selected text" })`Cite`}
       {shortcut ? <Kbd>R</Kbd> : null}
     </Button>,
     document.body,
