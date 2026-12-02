@@ -136,6 +136,7 @@ it("closes an open menu when the branch picker shortcut opens and keeps an open 
         current: {
           openBranchPicker: () => branchSelectorRef.current?.open(),
           usePreviousWorktree: () => {},
+          openSandboxRepository: () => {},
         },
       },
       closeThreadFind: () => {},
