@@ -57,7 +57,9 @@ describe("CommandSandboxProvider", () => {
             ttlSeconds: null,
             template: null,
             providerEnvironment: null,
-            setupScript: "",
+            // The script never reads stdin, and a payload larger than a pipe buffer cannot be
+            // written before it exits.
+            setupScript: "x".repeat(1024 * 1024),
           });
           assert.strictEqual(machine.id, "vm-42");
           assert.strictEqual(machine.state, "running");

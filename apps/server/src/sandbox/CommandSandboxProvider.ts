@@ -153,6 +153,8 @@ const make = Effect.gen(function* () {
         args: [providerOp],
         env: buildCommandEnv(providerOp, payload),
         stdin: encodeCommandJson(payload),
+        // A simple driver takes its input from argv and the T3_* variables and never reads stdin.
+        unreadStdin: "ignore",
         timeout: COMMAND_TIMEOUT,
         maxOutputBytes: COMMAND_MAX_OUTPUT,
       })

@@ -24,6 +24,8 @@ export interface ProcessRunInput {
   readonly timeout?: Duration.Input | undefined;
   readonly env?: NodeJS.ProcessEnv | undefined;
   readonly stdin?: string | undefined;
+  /** "ignore" still returns the output and exit code of a process that never reads its stdin. */
+  readonly unreadStdin?: "error" | "ignore" | undefined;
   /** Receives every stdout chunk, including bytes beyond the buffered output limit. */
   readonly onStdoutChunk?: ((chunk: Uint8Array) => void) | undefined;
   /** Runs after successful spawn, before cancellation can interrupt acquisition. */
@@ -363,7 +365,7 @@ const runProcessCore = Effect.fn("processRunner.runProcessCore")(function* (
         outputMode,
         truncatedMarker,
       }),
-      writeStdin,
+      input.unreadStdin === "ignore" ? Effect.ignore(writeStdin) : writeStdin,
     ],
     { concurrency: "unbounded" },
   );
