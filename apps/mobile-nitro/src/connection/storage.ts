@@ -15,6 +15,7 @@ import {
   removeCatalogValue,
   removeConnectionFromCatalog,
   replaceCatalogValue,
+  setConnectionDormantInCatalog,
   setConnectionEnabledInCatalog,
   setRoutesInCatalog,
 } from "@t3tools/client-runtime/platform";
@@ -96,10 +97,12 @@ const makeCatalog = Effect.gen(function* () {
 type TargetOperation =
   | "list-targets"
   | "list-disabled-targets"
+  | "list-dormant-targets"
   | "register-connection"
   | "set-connection-routes"
   | "remove-connection"
-  | "set-connection-enabled";
+  | "set-connection-enabled"
+  | "set-connection-dormant";
 
 const targetError = (operation: TargetOperation) => (error: ConnectionTransientError) =>
   new Persistence.ConnectionPersistenceError({ operation, message: error.message });
@@ -121,6 +124,10 @@ export const layer = Layer.effectContext(
       listDisabled: catalog.read.pipe(
         Effect.map((document) => document.disabledEnvironmentIds),
         Effect.mapError(targetError("list-disabled-targets")),
+      ),
+      listDormant: catalog.read.pipe(
+        Effect.map((document) => document.dormantEnvironmentIds),
+        Effect.mapError(targetError("list-dormant-targets")),
       ),
     });
     const registrationStore = Persistence.ConnectionRegistrationStore.of({
@@ -146,6 +153,12 @@ export const layer = Layer.effectContext(
           catalog
             .update((document) => setConnectionEnabledInCatalog(document, environmentId, enabled))
             .pipe(Effect.mapError(targetError("set-connection-enabled"))),
+      ),
+      setDormant: Effect.fn("Persistence.ConnectionRegistrationStore.setDormant")(
+        (environmentId, dormant) =>
+          catalog
+            .update((document) => setConnectionDormantInCatalog(document, environmentId, dormant))
+            .pipe(Effect.mapError(targetError("set-connection-dormant"))),
       ),
     });
     const profileStore = ProfileStore.make({

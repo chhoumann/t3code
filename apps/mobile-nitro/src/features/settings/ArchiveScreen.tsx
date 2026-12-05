@@ -137,10 +137,12 @@ async function runThreadAction(
 ): Promise<boolean> {
   if (!readEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope)) return false;
   const command = action === "unarchive" ? threadEnvironment.unarchive : threadEnvironment.delete;
-  const result = await runAtomCommand(appAtomRegistry, command, {
-    environmentId: thread.environmentId,
-    input: { threadId: thread.id },
-  });
+  const target = { environmentId: thread.environmentId, input: { threadId: thread.id } };
+  const result = await runAtomCommand<typeof target, unknown, unknown>(
+    appAtomRegistry,
+    command,
+    target,
+  );
   if (result._tag === "Success") {
     appAtomRegistry.refresh(archivedSnapshotAtom(thread.environmentId));
     return true;

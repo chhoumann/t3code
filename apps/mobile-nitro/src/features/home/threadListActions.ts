@@ -147,7 +147,7 @@ async function executeAction(
                 : { restoreUnsettledAt: options.restoreUnsettledAt }),
             },
           })
-        : await runAtomCommand(
+        : await runAtomCommand<typeof target, unknown, unknown>(
             appAtomRegistry,
             action === "settle"
               ? threadEnvironment.settle
