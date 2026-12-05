@@ -25,6 +25,7 @@ vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
 vi.mock(import("../../state/use-orchestration-command"), async (importOriginal) => ({
   ...(await importOriginal()),
   useOrchestrationCommand: (() => (input: unknown) => state.switchRef(input)) as never,
+  useWorkCommand: (() => (input: unknown) => state.switchRef(input)) as never,
 }));
 
 vi.mock(import("../../hooks/useThreadActions"), async (importOriginal) => ({
