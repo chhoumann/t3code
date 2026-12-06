@@ -157,6 +157,7 @@ import * as ManagedProjectFolders from "../src/project/ManagedProjectFolders.ts"
 import * as ProjectCloneTracker from "../src/project/ProjectCloneTracker.ts";
 import * as ProjectEnrichmentService from "../src/project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.ts";
+import * as ProjectProvisioning from "../src/project/ProjectProvisioning.ts";
 import * as ProjectService from "../src/project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
@@ -182,6 +183,9 @@ import * as NativeTelemetryClient from "../src/resourceTelemetry/NativeTelemetry
 import * as ResourceAttribution from "../src/resourceTelemetry/ResourceAttribution.ts";
 import * as ResourceTelemetry from "../src/resourceTelemetry/ResourceTelemetry.ts";
 import * as ReviewService from "../src/review/ReviewService.ts";
+import * as GitHubAppConnection from "../src/sandbox/GitHubAppConnection.ts";
+import * as SandboxAccounts from "../src/sandbox/SandboxAccounts.ts";
+import * as SandboxService from "../src/sandbox/SandboxService.ts";
 import * as ScheduledTasks from "../src/scheduledTasks/ScheduledTaskService.ts";
 import * as SecretCheck from "../src/secrets/SecretCheck.ts";
 import * as SecretRequests from "../src/secrets/SecretRequests.ts";
@@ -1327,6 +1331,10 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
           getShell: () => Effect.succeedNone,
         }),
         Layer.mock(ProjectSetupScriptRunner.ProjectSetupScriptRunner)({}),
+        Layer.mock(ProjectProvisioning.ProjectProvisioning)({}),
+        Layer.mock(SandboxAccounts.SandboxAccounts)({}),
+        Layer.mock(SandboxService.SandboxService)({}),
+        Layer.mock(GitHubAppConnection.GitHubAppConnectionSetup)({}),
         Layer.mock(ProviderAuthService.ProviderAuthService)({}),
         Layer.mock(ProviderInstallation.ProviderInstallation)({}),
         Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({
