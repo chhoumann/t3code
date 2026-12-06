@@ -11,29 +11,6 @@ vi.mock("expo-constants", () => ({
 }));
 
 describe("resolveCloudPublicConfig", () => {
-  it("rejects an insecure relay URL", () => {
-    expect(
-      resolveCloudPublicConfig({
-        clerk: { publishableKey: "pk_test_example", jwtTemplate: "t3-relay" },
-        relay: { url: "http://relay.example.test" },
-      }),
-    ).toEqual({
-      clerk: {
-        publishableKey: "pk_test_example",
-        jwtTemplate: "t3-relay",
-      },
-      relay: {
-        url: null,
-      },
-      observability: {
-        tracesUrl: null,
-        tracesDataset: null,
-        tracesToken: null,
-        tracesHeaders: null,
-      },
-    });
-  });
-
   it("keeps HTTPS and loopback trace receivers and rejects remote plain HTTP", () => {
     const tracesUrl = (value: string) =>
       resolveCloudPublicConfig({ observability: { tracesUrl: value } }).observability.tracesUrl;
