@@ -2229,7 +2229,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const pinnedRows = rowsOf(pinnedThreads, "pinned");
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
-    // The Working beta orders the inbox by time and ignores arranged keys.
     const activeRows = slotPendingSandboxRows(
       activeThreads.map((thread) => ({
         item: {
@@ -2237,10 +2236,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           key: scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
           section: "active",
         },
-        anchorMs:
-          workingShelfEnabled || thread.activeOrderKey == null
-            ? activeThreadAnchorTimestampMs(thread)
-            : null,
+        anchorMs: thread.activeOrderKey == null ? activeThreadAnchorTimestampMs(thread) : null,
       })),
       Array.from(pendingSandboxRows, ([key, row]) => ({
         key,
