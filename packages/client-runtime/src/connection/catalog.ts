@@ -66,6 +66,7 @@ export interface ConnectionCatalogEntry {
    * before whoever knows the reason says otherwise.
    */
   readonly dormant?: true;
+  readonly pinned?: boolean;
   readonly unsupportedReason?: string;
   readonly serverUpdateRequired?: boolean;
 }
