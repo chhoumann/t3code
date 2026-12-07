@@ -8,7 +8,7 @@ import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import type { ChatComposerHandle } from "./ChatComposer";
 import { useChatShortcuts } from "./useChatShortcuts";
 
-type OnCite = ComponentProps<typeof AssistantSelectionToolbar>["onCite"];
+type OnCite = NonNullable<ComponentProps<typeof AssistantSelectionToolbar>["onCite"]>;
 
 const threadRef = {
   environmentId: EnvironmentId.make("environment"),

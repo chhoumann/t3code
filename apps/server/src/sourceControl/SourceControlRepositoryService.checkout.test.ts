@@ -17,7 +17,7 @@ const layerGit = GitVcsDriver.layer.pipe(Layer.provide(layerConfig));
 const layer = SourceControlRepositoryService.layer.pipe(
   Layer.provide(
     Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
-      resolveLink: () => undefined,
+      resolveLink: () => Effect.undefined,
     }),
   ),
   Layer.provide(layerGit),
