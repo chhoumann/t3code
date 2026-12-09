@@ -925,6 +925,38 @@ describe("slotPendingSandboxRows", () => {
     );
     expect(keys(slotPendingSandboxRows([], sandboxes))).toEqual(["sandbox:x"]);
   });
+
+  it("slots a sandbox above a group's heading, never between its members", () => {
+    const first = at("2026-10-09T10:00:00Z");
+    const member = (key: string, anchorMs: number | null) => ({
+      item: { kind: "thread" as const, key, section: "active" as const, group: "G" },
+      anchorMs,
+    });
+    const rows = [
+      {
+        item: { kind: "group" as const, key: "heading", section: "active" as const, group: "G" },
+        anchorMs: first,
+      },
+      member("first", first),
+      member("arranged", null),
+      row("older", "2026-10-09T08:00:00Z"),
+    ];
+    expect(
+      keys(
+        slotPendingSandboxRows(rows, [
+          { key: "x", createdAtMs: at("2026-10-09T11:00:00Z") },
+          { key: "y", createdAtMs: at("2026-10-09T09:00:00Z") },
+        ]),
+      ),
+    ).toEqual([
+      "sandbox:x",
+      "group:heading",
+      "thread:first",
+      "thread:arranged",
+      "sandbox:y",
+      "thread:older",
+    ]);
+  });
 });
 
 describe("resolveSidebarRouteReveal", () => {
