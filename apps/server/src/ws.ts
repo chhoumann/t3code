@@ -4757,6 +4757,7 @@ export const layerWsRpc = (
   serverBrowser: ServerBrowser.ServerBrowser["Service"],
   reportProfiles: ServerBrowser.ProfileReporter,
   settingsClient: { readonly secretReferences: boolean },
+  directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
 ) =>
   Layer.merge(
     layerWsCoreRpc(
@@ -4765,6 +4766,7 @@ export const layerWsRpc = (
       serverBrowser,
       reportProfiles,
       settingsClient,
+      directFileAttachments,
     ),
     layerWsSandboxRpc(currentSession),
   );
