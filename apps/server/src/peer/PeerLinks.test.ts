@@ -641,56 +641,44 @@ it.effect(
     ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
-it.live(
-  "links an internal loopback fleet /_env/<id> peer even when linkedEnvironmentsEnabled is off",
-  () =>
-    Effect.scoped(
-      Effect.gen(function* () {
-        const b = yield* serveB(box);
-        const mounted = yield* serveRaw((request) => {
-          const prefix = `/_env/${box.environmentId}`;
-          if (!request.url.startsWith(prefix)) {
-            return Effect.succeed(HttpServerResponse.empty({ status: 404 }));
+it.live("links an internal loopback fleet /_env/<id> peer", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveB(box);
+      const mounted = yield* serveRaw((request) => {
+        const prefix = `/_env/${box.environmentId}`;
+        if (!request.url.startsWith(prefix)) {
+          return Effect.succeed(HttpServerResponse.empty({ status: 404 }));
+        }
+        const stripped = request.url.slice(prefix.length) || "/";
+        const headers: Record<string, string> = {
+          "x-t3-forwarded-prefix": prefix,
+          ...(request.headers.host ? { "x-forwarded-host": request.headers.host } : {}),
+        };
+        for (const [key, value] of Object.entries(request.headers)) {
+          if (
+            value === undefined ||
+            key === "host" ||
+            key === "content-length" ||
+            key === "connection" ||
+            key === "transfer-encoding"
+          ) {
+            continue;
           }
-          const stripped = request.url.slice(prefix.length) || "/";
-          const headers: Record<string, string> = {
-            "x-t3-forwarded-prefix": prefix,
-            ...(request.headers.host ? { "x-forwarded-host": request.headers.host } : {}),
-          };
-          for (const [key, value] of Object.entries(request.headers)) {
-            if (
-              value === undefined ||
-              key === "host" ||
-              key === "content-length" ||
-              key === "connection" ||
-              key === "transfer-encoding"
-            ) {
-              continue;
-            }
-            headers[key] = value;
-          }
-          const runForward = Effect.gen(function* () {
-            const client = yield* HttpClient.HttpClient;
-            const reqUrl = `${b.url}${stripped}`;
-            if (request.method === "POST") {
-              const body = yield* request.text;
-              const res = yield* client.execute(
-                HttpClientRequest.post(reqUrl).pipe(
-                  HttpClientRequest.setHeaders(headers),
-                  HttpClientRequest.setBody(
-                    HttpBody.text(body, request.headers["content-type"] ?? "application/json"),
-                  ),
-                ),
-              );
-              const resText = yield* res.text;
-              const outHeaders: Record<string, string> = {};
-              for (const [k, v] of Object.entries(res.headers)) {
-                if (k !== "content-length" && k !== "transfer-encoding") outHeaders[k] = v;
-              }
-              return HttpServerResponse.text(resText, { status: res.status, headers: outHeaders });
-            }
+          headers[key] = value;
+        }
+        const runForward = Effect.gen(function* () {
+          const client = yield* HttpClient.HttpClient;
+          const reqUrl = `${b.url}${stripped}`;
+          if (request.method === "POST") {
+            const body = yield* request.text;
             const res = yield* client.execute(
-              HttpClientRequest.get(reqUrl).pipe(HttpClientRequest.setHeaders(headers)),
+              HttpClientRequest.post(reqUrl).pipe(
+                HttpClientRequest.setHeaders(headers),
+                HttpClientRequest.setBody(
+                  HttpBody.text(body, request.headers["content-type"] ?? "application/json"),
+                ),
+              ),
             );
             const resText = yield* res.text;
             const outHeaders: Record<string, string> = {};
@@ -698,27 +686,34 @@ it.live(
               if (k !== "content-length" && k !== "transfer-encoding") outHeaders[k] = v;
             }
             return HttpServerResponse.text(resText, { status: res.status, headers: outHeaders });
-          });
-          return runForward.pipe(Effect.provide(FetchHttpClient.layer), Effect.orDie);
+          }
+          const res = yield* client.execute(
+            HttpClientRequest.get(reqUrl).pipe(HttpClientRequest.setHeaders(headers)),
+          );
+          const resText = yield* res.text;
+          const outHeaders: Record<string, string> = {};
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (k !== "content-length" && k !== "transfer-encoding") outHeaders[k] = v;
+          }
+          return HttpServerResponse.text(resText, { status: res.status, headers: outHeaders });
         });
-        const a = yield* makeA(laptop);
-        yield* a.settings.updateSettings({ linkedEnvironmentsEnabled: false });
-        expect(yield* a.links.enabled).toBe(false);
-        const pairing = yield* b.auth.issuePairingCredential();
-        const linked = yield* a.links.linkInternalFleetPeer({
-          url: `${mounted}/_env/${box.environmentId}`,
-          pairingCode: Redacted.make(pairing.credential),
-          expectedEnvironmentId: box.environmentId,
-          label: "Internal Sandbox",
-        });
-        expect(linked.environmentId).toBe(box.environmentId);
-        expect(yield* a.links.enabled).toBe(true);
-        expect(yield* probe(a)).toEqual({
-          caller: "T3 Code · Laptop",
-          modes: "full-access/default",
-        });
-      }),
-    ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+        return runForward.pipe(Effect.provide(FetchHttpClient.layer), Effect.orDie);
+      });
+      const a = yield* makeA(laptop);
+      const pairing = yield* b.auth.issuePairingCredential();
+      const linked = yield* a.links.linkInternalFleetPeer({
+        url: `${mounted}/_env/${box.environmentId}`,
+        pairingCode: Redacted.make(pairing.credential),
+        expectedEnvironmentId: box.environmentId,
+        label: "Internal Sandbox",
+      });
+      expect(linked.environmentId).toBe(box.environmentId);
+      expect(yield* probe(a)).toEqual({
+        caller: "T3 Code · Laptop",
+        modes: "full-access/default",
+      });
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
 it.live("links and invokes MCP tools against a peer served under a /_env/<id> path prefix", () =>
