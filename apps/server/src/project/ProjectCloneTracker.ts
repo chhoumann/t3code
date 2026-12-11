@@ -16,7 +16,6 @@ import {
   PROJECT_CLONE_ERROR_MAX_LENGTH,
   SourceControlRepositoryError,
 } from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -35,6 +34,7 @@ import * as Stream from "effect/Stream";
 
 import * as SourceControlRepositoryService from "../sourceControl/SourceControlRepositoryService.ts";
 import type { ProjectConflictError } from "./ProjectService.ts";
+import { cutGraphemes } from "./WorktreeSetupTracker.ts";
 
 export class ProjectCloneTracker extends Context.Service<
   ProjectCloneTracker,
@@ -82,6 +82,7 @@ export interface ProjectCloneHooks {
   readonly finalize: (input: {
     readonly projectId: ProjectId;
     readonly workspaceRoot: string;
+    readonly subdirectory: string | null;
     readonly base: ProjectCloneBase | null;
   }) => Effect.Effect<void, OrchestrationDispatchCommandError>;
 }
@@ -94,8 +95,7 @@ const STALL_AFTER = "20 seconds";
 
 function clampText(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  const end = splitsSurrogatePair(text, maxLength - 1) ? maxLength - 2 : maxLength - 1;
-  return `${text.slice(0, end)}…`;
+  return `${cutGraphemes(text, maxLength - 1)}…`;
 }
 
 const nowIso = Effect.map(DateTime.now, DateTime.formatIso);
@@ -111,6 +111,7 @@ interface TrackedClone {
     readonly repository: SourceControlRepositoryInfo | null;
     readonly checkout: ProjectCloneCheckout | undefined;
     readonly protocol: SourceControlCloneProtocol;
+    readonly subdirectory: string | null;
   };
 }
 
@@ -270,35 +271,36 @@ export const make = Effect.gen(function* () {
   }, Effect.scoped);
 
   /**
-   * Runs in its own fiber; `onExit` records failures even on interruption (unlike `matchCause`),
-   * and finalization runs uninterruptibly once git finishes so a late Cancel cannot tear down a complete clone.
+   * Runs in its own fiber; `onExit` records failures even on interruption (unlike `matchCause`).
+   * After git succeeds the rest is uninterruptible: finalization settles the project before
+   * "done" is published, and a late Cancel waits, sees "done" and keeps the checkout.
    */
   const runClone = (
     projectId: ProjectId,
     tracked: TrackedClone,
     adopt: SourceControlRepositoryService.SourceControlCloneAdoption | undefined,
   ) =>
-    cloneWatchingForStall(projectId, tracked, adopt).pipe(
-      Effect.flatMap((cloned) =>
-        Effect.uninterruptible(
+    Effect.uninterruptibleMask((restore) =>
+      restore(cloneWatchingForStall(projectId, tracked, adopt)).pipe(
+        Effect.flatMap((cloned) =>
           tracked.hooks
             .finalize({
               projectId,
               workspaceRoot: tracked.input.destinationPath,
+              subdirectory: tracked.input.subdirectory,
               base: cloned.base ?? null,
             })
             .pipe(Effect.andThen(finish(projectId, { phase: "done", base: cloned.base ?? null }))),
         ),
+        Effect.onExit((exit) =>
+          Exit.isSuccess(exit)
+            ? Effect.void
+            : Cause.hasInterruptsOnly(exit.cause)
+              ? finish(projectId, { phase: "cancelled" })
+              : finish(projectId, { phase: "failed", error: describeCloneFailure(exit.cause) }),
+        ),
       ),
-      Effect.onExit((exit) =>
-        Exit.isSuccess(exit)
-          ? Effect.void
-          : Cause.hasInterruptsOnly(exit.cause)
-            ? finish(projectId, { phase: "cancelled" })
-            : finish(projectId, { phase: "failed", error: describeCloneFailure(exit.cause) }),
-      ),
-      Effect.ignoreCause(),
-    );
+    ).pipe(Effect.ignoreCause());
 
   /** Starts the clone fiber; `adopt` takes a clone of the repository already at the destination. */
   const launch = Effect.fn("ProjectCloneTracker.launch")(function* (
@@ -374,6 +376,7 @@ export const make = Effect.gen(function* () {
             repository: prepared.repository,
             checkout: input.checkout,
             protocol: input.protocol ?? "auto",
+            subdirectory: input.subdirectory ?? null,
           },
         });
         return [overlapping.map((stale) => stale.snapshot.projectId), next] as const;

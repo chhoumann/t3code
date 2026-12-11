@@ -20,9 +20,7 @@ import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import * as ProjectCloneTracker from "./ProjectCloneTracker.ts";
-import * as ProjectEnrichmentService from "./ProjectEnrichmentService.ts";
 import * as ProjectService from "./ProjectService.ts";
-import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
 
 export class ProjectProvisioning extends Context.Service<
   ProjectProvisioning,
@@ -47,8 +45,6 @@ const T3_PROJECT_FILE = "t3.json";
 export const make = Effect.gen(function* () {
   const tracker = yield* ProjectCloneTracker.ProjectCloneTracker;
   const projectService = yield* ProjectService.ProjectService;
-  const repositoryIdentityResolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
-  const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
   const vcsStatusBroadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;
   const git = yield* GitVcsDriver.GitVcsDriver;
 
@@ -72,31 +68,27 @@ export const make = Effect.gen(function* () {
 
   const finalize = Effect.fn("ProjectProvisioning.finalize")(function* (
     input: ProjectCloneStartInput,
-    project: {
+    cloned: {
       readonly projectId: ProjectId;
       readonly workspaceRoot: string;
+      readonly subdirectory: string | null;
       readonly base: ProjectCloneBase | null;
     },
   ) {
-    const { projectId, workspaceRoot, base } = project;
-    yield* repositoryIdentityResolver.resolve(workspaceRoot, { refresh: true });
     const scripts =
-      input.checkout?.importProjectScripts === true && base !== null
-        ? yield* readProjectScripts(workspaceRoot, base.commit)
+      input.checkout?.importProjectScripts === true && cloned.base !== null
+        ? yield* readProjectScripts(cloned.workspaceRoot, cloned.base.commit)
         : [];
-    // One fixed command, so a replayed clone neither imports twice nor undoes later edits.
-    yield* projectService.update({
-      commandId: CommandId.make(`project-clone-done:${projectId}`),
-      projectId,
+    // Saved under one fixed command, so a replayed clone neither imports twice nor undoes later edits.
+    const project = yield* projectService.finishClone({
+      projectId: cloned.projectId,
+      workspaceRoot: cloned.workspaceRoot,
+      subdirectory: cloned.subdirectory,
       ...(scripts.length === 0 ? {} : { scripts }),
     });
     yield* vcsStatusBroadcaster
-      .refreshStatus(workspaceRoot)
+      .refreshStatus(project.workspaceRoot)
       .pipe(Effect.ignoreCause({ log: true }), Effect.forkDetach);
-    // The folder was empty when the project was created, so the cached
-    // enrichment says "no repository" and clients cannot group it yet.
-    yield* projectEnrichment.invalidate([workspaceRoot]);
-    yield* projectEnrichment.request(workspaceRoot);
   });
 
   const clone: ProjectProvisioning["Service"]["clone"] = (input) =>

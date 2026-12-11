@@ -9,10 +9,8 @@ import * as SourceControlRepositoryService from "../sourceControl/SourceControlR
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import * as ProjectCloneTracker from "./ProjectCloneTracker.ts";
-import * as ProjectEnrichmentService from "./ProjectEnrichmentService.ts";
 import * as ProjectProvisioning from "./ProjectProvisioning.ts";
 import * as ProjectService from "./ProjectService.ts";
-import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
 
 const projectId = ProjectId.make("project-1");
 const base = { branch: "main", commit: "abc123" };
@@ -26,7 +24,16 @@ const startInput = {
 const T3_JSON = `{ "scripts": [{ "name": "Dev", "command": "pnpm dev", "runOnWorktreeCreate": true }] }`;
 
 function makeHarness() {
-  const commands: Array<{ commandId: string; scripts?: ReadonlyArray<ProjectScript> }> = [];
+  const calls: Array<
+    | { readonly create: string }
+    | {
+        readonly finishClone: {
+          readonly workspaceRoot: string;
+          readonly subdirectory: string | null;
+          readonly scripts?: ReadonlyArray<ProjectScript>;
+        };
+      }
+  > = [];
   const shown: Array<string> = [];
   const layer = ProjectProvisioning.layer.pipe(
     Layer.provideMerge(
@@ -56,28 +63,14 @@ function makeHarness() {
       Layer.mock(ProjectService.ProjectService)({
         create: (input) =>
           Effect.sync(() => {
-            commands.push({ commandId: input.commandId });
+            calls.push({ create: input.commandId });
             return {} as never;
           }),
-        update: (input) =>
+        finishClone: ({ projectId: _projectId, ...finishClone }) =>
           Effect.sync(() => {
-            commands.push({
-              commandId: input.commandId,
-              ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
-            });
-            return {} as never;
+            calls.push({ finishClone });
+            return { workspaceRoot: finishClone.workspaceRoot } as never;
           }),
-      }),
-    ),
-    Layer.provide(
-      Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({
-        resolve: () => Effect.succeed(null),
-      }),
-    ),
-    Layer.provide(
-      Layer.mock(ProjectEnrichmentService.ProjectEnrichmentService)({
-        invalidate: () => Effect.void,
-        request: () => Effect.void,
       }),
     ),
     Layer.provide(
@@ -101,7 +94,7 @@ function makeHarness() {
       }),
     ),
   );
-  return { layer, commands, shown };
+  return { layer, calls, shown };
 }
 
 const importing = {
@@ -122,31 +115,34 @@ describe("ProjectProvisioning", () => {
         yield* Effect.yieldNow;
         expect(yield* tracker.get(projectId)).toMatchObject({ phase: "done", base });
         expect(harness.shown).toEqual(["show abc123:t3.json"]);
-        expect(harness.commands).toEqual([
-          { commandId: "project-clone-create:project-1" },
+        expect(harness.calls).toEqual([
+          { create: "project-clone-create:project-1" },
           {
-            commandId: "project-clone-done:project-1",
-            scripts: [
-              {
-                id: "t3json-1",
-                name: "Dev",
-                command: "pnpm dev",
-                icon: "play",
-                runOnWorktreeCreate: true,
-              },
-            ],
+            finishClone: {
+              workspaceRoot: "/workspace/t3code",
+              subdirectory: null,
+              scripts: [
+                {
+                  id: "t3json-1",
+                  name: "Dev",
+                  command: "pnpm dev",
+                  icon: "play",
+                  runOnWorktreeCreate: true,
+                },
+              ],
+            },
           },
         ]);
 
-        // A replay after the tracker forgot the done clone issues the same commands again.
+        // A replay after the tracker forgot the done clone creates and finishes again.
         yield* TestClock.adjust("31 seconds");
         yield* provisioning.clone({ ...startInput, checkout: importing });
         yield* Effect.yieldNow;
-        expect(harness.commands.map((command) => command.commandId)).toEqual([
-          "project-clone-create:project-1",
-          "project-clone-done:project-1",
-          "project-clone-create:project-1",
-          "project-clone-done:project-1",
+        expect(harness.calls.map((call) => Object.keys(call))).toEqual([
+          ["create"],
+          ["finishClone"],
+          ["create"],
+          ["finishClone"],
         ]);
       }).pipe(Effect.provide(harness.layer));
     },
@@ -161,9 +157,9 @@ describe("ProjectProvisioning", () => {
       yield* Effect.yieldNow;
       expect((yield* tracker.get(projectId))?.phase).toBe("done");
       expect(harness.shown).toEqual([]);
-      expect(harness.commands).toEqual([
-        { commandId: "project-clone-create:project-1" },
-        { commandId: "project-clone-done:project-1" },
+      expect(harness.calls).toEqual([
+        { create: "project-clone-create:project-1" },
+        { finishClone: { workspaceRoot: "/workspace/t3code", subdirectory: null } },
       ]);
     }).pipe(Effect.provide(harness.layer));
   });

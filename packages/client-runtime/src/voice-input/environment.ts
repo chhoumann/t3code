@@ -1,11 +1,16 @@
 import { joinEnvironmentPath } from "@t3tools/shared/environmentPath";
 import type { SpeechSynthesisProvider, SpeechSynthesisRequest } from "@t3tools/contracts";
-import { encodeSpeechPcmRequest } from "@t3tools/shared/speech";
+import {
+  encodeSpeechPcmRequest,
+  speechPcm16ToFloat32,
+  type SpeechPcm,
+} from "@t3tools/shared/speech";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import {
   CloudSpeechError,
+  OpenRouterSignInError,
   SPEECH_STREAM_PATH,
   SPEECH_SYNTHESIS_AUDIO_PATH,
   SpeechSynthesisError,
@@ -34,6 +39,7 @@ import { VoiceTranscriptionError } from "./transcription.ts";
 const INFERENCE_OR_DOWNLOAD_TIMEOUT_MS = 30 * 60_000;
 const isCloudSpeechError = Schema.is(CloudSpeechError);
 const isSpeechSynthesisError = Schema.is(SpeechSynthesisError);
+const isOpenRouterSignInError = Schema.is(OpenRouterSignInError);
 type EnvironmentApiClient<G extends "voice" | "auth"> = Effect.Success<
   ReturnType<typeof makeEnvironmentHttpApiGroupClient<G>>
 >;
@@ -166,7 +172,13 @@ export const finishOpenRouterSignIn = (prepared: PreparedConnection, state: stri
     path: (urls) => urls.finishOpenRouterSignIn(),
     run: ({ client, headers }) =>
       client.finishOpenRouterSignIn({ headers, payload: { state, code } }),
-  });
+  }).pipe(
+    Effect.mapError((error) =>
+      error._tag === "RemoteEnvironmentAuthFetchError" && isOpenRouterSignInError(error.cause)
+        ? error.cause
+        : error,
+    ),
+  );
 
 /** Where a started OpenRouter sign-in stands, such as signed in or expired. */
 export const getOpenRouterSignInStatus = (prepared: PreparedConnection, state: string) =>
@@ -178,10 +190,16 @@ export const getOpenRouterSignInStatus = (prepared: PreparedConnection, state: s
     run: ({ client, headers }) => client.openRouterSignInStatus({ headers, payload: { state } }),
   });
 
+// Older servers read only Float32, so 16-bit PCM is widened for them before upload.
+const uploadablePcm = (prepared: PreparedConnection, pcm: SpeechPcm) =>
+  "s16le" in pcm && prepared.descriptor?.capabilities.voicePcm16 !== true
+    ? speechPcm16ToFloat32(pcm.s16le)
+    : pcm;
+
 export const transcribeCloudPcm = (
   prepared: PreparedConnection,
   provider: CloudSpeechProvider,
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions,
   canSend: () => boolean,
   model?: CloudSpeechModelId,
@@ -199,7 +217,7 @@ export const transcribeCloudPcm = (
         headers,
         params: { provider },
         query,
-        payload: encodeSpeechPcmRequest(pcm, options),
+        payload: encodeSpeechPcmRequest(uploadablePcm(prepared, pcm), options),
       }),
   }).pipe(
     Effect.mapError((error) =>
@@ -300,7 +318,7 @@ export const cancelEnvironmentSpeechModelDownload = (
 
 export const transcribeEnvironmentPcm = (
   prepared: PreparedConnection,
-  pcm: Uint8Array,
+  pcm: SpeechPcm,
   options: SpeechTranscriptionOptions,
   canSend: () => boolean,
 ) =>
@@ -314,7 +332,7 @@ export const transcribeEnvironmentPcm = (
     run: ({ client, headers }) =>
       client.transcribe({
         headers,
-        payload: encodeSpeechPcmRequest(pcm, options),
+        payload: encodeSpeechPcmRequest(uploadablePcm(prepared, pcm), options),
       }),
   });
 
