@@ -200,6 +200,8 @@ const launchBrowser = Effect.fnUntraced(function* (input: {
           "--disable-gpu",
           "--hide-scrollbars",
           "--mute-audio",
+          "--use-mock-keychain",
+          "--password-store=basic",
           "--block-new-web-contents",
           `--proxy-server=socks5://127.0.0.1:${proxy.port}`,
           // Loopback would otherwise skip the proxy.
