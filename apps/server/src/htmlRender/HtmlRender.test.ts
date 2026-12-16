@@ -457,6 +457,60 @@ describe("HtmlRender", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
+  // The fake browser is a shebang script, which Windows cannot execute.
+  it.live.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "isolates the disposable preview browser from host keychains",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const directory = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-fake-browser-",
+        });
+        const executable = path.join(directory, "chrome-headless-shell");
+        const launchArgs = path.join(directory, "argv");
+        yield* fileSystem.writeFileString(
+          executable,
+          `#!${process.execPath}
+const fs = require("node:fs");
+fs.writeFileSync(${JSON.stringify(launchArgs)}, JSON.stringify(process.argv.slice(2)));
+const quit = () => process.exit(0);
+const reply = (message) => fs.writeSync(4, JSON.stringify(message) + "\\0");
+const results = {
+  "Target.createBrowserContext": { browserContextId: "context" },
+  "Target.createTarget": { targetId: "page" },
+  "Target.attachToTarget": { sessionId: "session" },
+  "Runtime.evaluate": { result: { value: 100 } },
+  "Page.captureScreenshot": { data: "iVBORw0KGgo=" },
+};
+let buffered = "";
+fs.createReadStream(null, { fd: 3 }).on("end", quit).on("data", (chunk) => {
+  const messages = (buffered + chunk).split("\\0");
+  buffered = messages.pop();
+  for (const { id, method, sessionId } of messages.map((raw) => JSON.parse(raw))) {
+    if (method === "Browser.close") quit();
+    reply({ id, sessionId, result: results[method] ?? {} });
+    if (method === "Page.navigate") {
+      reply({ sessionId, method: "Page.loadEventFired", params: {} });
+    }
+  }
+});
+`,
+          { mode: 0o755 },
+        );
+
+        yield* Effect.gen(function* () {
+          const htmlRender = yield* HtmlRender.HtmlRender;
+          yield* htmlRender.preview({ localImages: false, html: "<p>x</p>" });
+        }).pipe(Effect.provide(layerHtmlRender(executable)));
+
+        const args = JSON.parse(yield* fileSystem.readFileString(launchArgs));
+        expect(args).toContain("--use-mock-keychain");
+        expect(args).toContain("--password-store=basic");
+        expect(args).toContain("--mute-audio");
+      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
   it.live("keeps every local file but the page itself out of the browser", (ctx) =>
     Effect.gen(function* () {
       const executable = (yield* HostProcess.Environment)[TEST_BROWSER_ENV];
